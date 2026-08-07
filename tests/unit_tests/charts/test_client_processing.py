@@ -1796,6 +1796,32 @@ def test_pivot_df_complex_null_values():
     )
 
 
+@pytest.mark.parametrize(
+    "rows,columns",
+    [([], []), (["name"], []), ([], ["state"]), (["name"], ["state"])],
+)
+def test_pivot_df_empty_result_set(rows: list[str], columns: list[str]):
+    """
+    Pivoting an empty result set returns an empty dataframe.
+    """
+    df = pd.DataFrame(columns=["name", "state", "SUM(num)"])
+
+    pivoted = pivot_df(
+        df,
+        rows=rows,
+        columns=columns,
+        metrics=["SUM(num)"],
+        aggfunc="Sum",
+        transpose_pivot=False,
+        combine_metrics=False,
+        show_rows_total=True,
+        show_columns_total=True,
+        apply_metrics_on_rows=False,
+    )
+    assert pivoted.empty
+    assert list(pivoted.columns) == ["name", "state", "SUM(num)"]
+
+
 def test_table():
     """
     Test that the table reports honor `d3NumberFormat`.
@@ -2340,6 +2366,45 @@ def test_apply_client_processing_csv_format_no_data(data):
 
     assert apply_client_processing(result, form_data) == {
         "queries": [{"result_format": ChartDataResultFormat.CSV, "data": data}]
+    }
+
+
+def test_apply_client_processing_csv_format_headers_only():
+    """
+    It should export an empty CSV when the result set has no rows
+    """
+
+    result = {
+        "queries": [
+            {
+                "result_format": ChartDataResultFormat.CSV,
+                "data": "name,COUNT(is_software_dev)\n",
+            }
+        ]
+    }
+    form_data = {
+        "datasource": "19__table",
+        "viz_type": "pivot_table_v2",
+        "groupbyColumns": [],
+        "groupbyRows": ["name"],
+        "metrics": ["COUNT(is_software_dev)"],
+        "metricsLayout": "COLUMNS",
+        "aggregateFunction": "Sum",
+        "result_format": "csv",
+        "result_type": "post_processed",
+    }
+
+    assert apply_client_processing(result, form_data) == {
+        "queries": [
+            {
+                "result_format": ChartDataResultFormat.CSV,
+                "data": "name,COUNT(is_software_dev)\n",
+                "colnames": ["name", "COUNT(is_software_dev)"],
+                "indexnames": [],
+                "coltypes": [GenericDataType.STRING, GenericDataType.STRING],
+                "rowcount": 0,
+            }
+        ]
     }
 
 

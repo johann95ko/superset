@@ -75,6 +75,12 @@ def pivot_df(  # pylint: disable=too-many-locals, too-many-arguments, too-many-s
     show_columns_total: bool = False,
     apply_metrics_on_rows: bool = False,
 ) -> pd.DataFrame:
+    if df.empty:
+        # There is nothing to pivot, and pivoting an empty frame drops every
+        # column, which makes the metric/subtotal handling below fail. Return
+        # the empty frame as is so exports produce a headers-only result.
+        return df
+
     metric_name = __("Total (%(aggfunc)s)", aggfunc=aggfunc)
 
     if transpose_pivot:

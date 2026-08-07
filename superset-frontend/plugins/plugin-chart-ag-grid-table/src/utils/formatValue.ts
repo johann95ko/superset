@@ -51,6 +51,15 @@ function formatValue(
   ) {
     return [false, 'N/A'];
   }
+  // temporal values that cannot be parsed into a date (e.g. `HH:MM:SS`
+  // durations) are rendered as they came from the database, since date
+  // formatters would turn them into `NaN` placeholders
+  if (value instanceof DateWithFormatter && Number.isNaN(value.getTime())) {
+    const { input } = value;
+    return typeof input === 'string' && isProbablyHTML(input)
+      ? [true, sanitizeHtml(input)]
+      : [false, String(input)];
+  }
   if (formatter) {
     return [false, formatter(value as number)];
   }
@@ -89,6 +98,9 @@ export const valueFormatter = (
     value !== '' &&
     !(value instanceof DateWithFormatter && value.input === null)
   ) {
+    if (value instanceof DateWithFormatter && Number.isNaN(value.getTime())) {
+      return String(value.input);
+    }
     return col.formatter?.(value) || value;
   }
   if (node?.level === -1) {

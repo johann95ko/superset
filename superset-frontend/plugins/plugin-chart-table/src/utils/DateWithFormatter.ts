@@ -46,7 +46,10 @@ export default class DateWithFormatter extends Date {
     this.input = input;
     this.formatter = formatter;
     this.toString = (): string => {
-      if (this.formatter === String) {
+      // Values that cannot be parsed into a date (e.g. `HH:MM:SS` durations)
+      // are rendered as they came from the database, since date formatters
+      // would turn them into `NaN` placeholders.
+      if (this.formatter === String || Number.isNaN(this.getTime())) {
         return String(this.input);
       }
       return this.formatter ? this.formatter(this) : Date.toString.call(this);

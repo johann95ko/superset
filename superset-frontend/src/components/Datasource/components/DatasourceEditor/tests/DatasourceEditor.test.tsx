@@ -364,6 +364,27 @@ test('properly renders the metric information', async () => {
   expect(certifiedBy).toHaveValue('someone');
 });
 
+test('hydrates the metric warning when only the top level field is present', async () => {
+  const props = createProps();
+  props.datasource.metrics = [
+    {
+      id: 1,
+      uuid: 'metric-1-uuid',
+      metric_name: 'sum__num',
+      expression: 'SUM(birth_names.num)',
+      warning_markdown: 'be careful',
+    },
+  ] as typeof props.datasource.metrics;
+  await asyncRender(props);
+
+  const metricButton = screen.getByTestId('collection-tab-Metrics');
+  await userEvent.click(metricButton);
+
+  expect(
+    await screen.findByRole('img', { name: /warning/i }),
+  ).toBeInTheDocument();
+});
+
 test('properly updates the metric information', async () => {
   await asyncRender(createProps());
 

@@ -49,6 +49,15 @@ function formatValue(
   ) {
     return [false, 'N/A'];
   }
+  // temporal values that cannot be parsed into a date (e.g. `HH:MM:SS`
+  // durations) are rendered as they came from the database, since date
+  // formatters would turn them into `NaN` placeholders
+  if (value instanceof DateWithFormatter && Number.isNaN(value.getTime())) {
+    const { input } = value;
+    return typeof input === 'string' && isProbablyHTML(input)
+      ? [true, sanitizeHtml(input)]
+      : [false, String(input)];
+  }
   if (formatter) {
     // If formatter is a CurrencyFormatter, pass row context for AUTO mode
     if (formatter instanceof CurrencyFormatter) {

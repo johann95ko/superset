@@ -16,9 +16,14 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { CurrencyFormatter, getNumberFormatter } from '@superset-ui/core';
+import {
+  CurrencyFormatter,
+  getNumberFormatter,
+  getTimeFormatter,
+} from '@superset-ui/core';
 import { GenericDataType } from '@apache-superset/core/common';
 import { formatColumnValue } from '../../src/utils/formatValue';
+import DateWithFormatter from '../../src/utils/DateWithFormatter';
 import { DataColumnMeta } from '../../src/types';
 
 test('formatColumnValue with CurrencyFormatter AUTO mode uses row context', () => {
@@ -242,4 +247,36 @@ test('formatColumnValue with small number format and currency', () => {
   const [, result] = formatColumnValue(column, 0.5);
   expect(result).toContain('€');
   expect(result).toContain('0.5000');
+});
+
+test('formatColumnValue renders unparsable temporal values as the raw input', () => {
+  const formatter = getTimeFormatter('%H:%M:%S');
+  const column: DataColumnMeta = {
+    key: 'call_duration',
+    label: 'Call duration',
+    dataType: GenericDataType.Temporal,
+    formatter,
+  };
+
+  const value = new DateWithFormatter('00:01:54', { formatter });
+  const [isHtml, result] = formatColumnValue(column, value);
+
+  expect(isHtml).toBe(false);
+  expect(result).toBe('00:01:54');
+  expect(String(value)).toBe('00:01:54');
+});
+
+test('formatColumnValue still formats parsable temporal values', () => {
+  const formatter = getTimeFormatter('%Y-%m-%d');
+  const column: DataColumnMeta = {
+    key: 'ds',
+    label: 'Date',
+    dataType: GenericDataType.Temporal,
+    formatter,
+  };
+
+  const value = new DateWithFormatter('2019-01-14 01:32:10', { formatter });
+  const [, result] = formatColumnValue(column, value);
+
+  expect(result).toBe('2019-01-14');
 });

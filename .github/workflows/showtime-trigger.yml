@@ -162,9 +162,23 @@ jobs:
           # checkout is an explicit, authorized opt-in rather than an automatic one.
           allow-unsafe-pr-checkout: true
 
+      - name: Checkout trusted action definitions
+        if: steps.auth.outputs.authorized == 'true' && steps.check.outputs.build_needed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # `uses: ./...` resolves against $GITHUB_WORKSPACE, which holds the PR
+          # author's tree after the checkout above. Local actions are therefore
+          # loaded from this separate copy of the base repository so that a fork
+          # PR cannot supply the action definitions that run in this
+          # secrets-bearing job.
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: trusted-actions
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
       - name: Setup Docker Environment (only if build needed)
         if: steps.auth.outputs.authorized == 'true' && steps.check.outputs.build_needed == 'true'
-        uses: ./.github/actions/setup-docker
+        uses: ./trusted-actions/.github/actions/setup-docker
         with:
           dockerhub-user: ${{ secrets.DOCKERHUB_USER }}
           dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}

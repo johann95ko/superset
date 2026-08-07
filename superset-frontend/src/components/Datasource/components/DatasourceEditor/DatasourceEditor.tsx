@@ -130,6 +130,7 @@ interface Metric {
   certified_by?: string;
   certification_details?: string;
   warning_markdown?: string;
+  warning_text?: string;
   extra?: string;
 }
 
@@ -867,7 +868,11 @@ function DatasourceEditor({
       return {
         ...metric,
         certification_details: certificationDetails || details,
-        warning_markdown: warningMarkdown || '',
+        warning_markdown:
+          warningMarkdown ||
+          metric.warning_markdown ||
+          metric.warning_text ||
+          '',
         certified_by: certifiedBy || certifiedByMetric,
       };
     }),

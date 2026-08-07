@@ -28,6 +28,7 @@ import { GenericDataType } from '@apache-superset/core/common';
 import {
   calculateLowerLogTick,
   dedupSeries,
+  extractDataTotalValues,
   extractGroupbyLabel,
   extractSeries,
   extractShowValueIndexes,
@@ -50,7 +51,7 @@ import {
   LegendType,
 } from '../../src/types';
 import { defaultLegendPadding } from '../../src/defaults';
-import { NULL_STRING } from '../../src/constants';
+import { NULL_STRING, StackControlsValue } from '../../src/constants';
 
 const {
   getHorizontalLegendAvailableWidth,
@@ -1748,4 +1749,46 @@ test('getAreaScaledSymbolSize handles degenerate extents and bad values', () => 
   expect(getAreaScaledSymbolSize(NaN, [10, 40], [5, 30])).toBeCloseTo(
     midAreaSize,
   );
+});
+
+test('extractDataTotalValues sums the row values of stacked series', () => {
+  const data: DataRecord[] = [
+    { category: '1-3g', A: 32, B: 0 },
+    { category: '4-6g', A: 10, B: 5 },
+  ];
+  expect(
+    extractDataTotalValues(data, {
+      stack: StackControlsValue.Stack,
+      percentageThreshold: 50,
+      xAxisCol: 'category',
+    }),
+  ).toEqual({ totalStackedValues: [32, 15], thresholdValues: [16, 7.5] });
+});
+
+test('extractDataTotalValues excludes extra metrics from stacked totals', () => {
+  const data: DataRecord[] = [
+    { category: '1-3g', A: 32, B: 0, Sort: 2 },
+    { category: '4-6g', A: 10, B: 5, Sort: 3 },
+  ];
+  expect(
+    extractDataTotalValues(data, {
+      stack: StackControlsValue.Stack,
+      percentageThreshold: 0,
+      xAxisCol: 'category',
+      extraMetricLabels: ['Sort'],
+    }).totalStackedValues,
+  ).toEqual([32, 15]);
+});
+
+test('extractDataTotalValues excludes series hidden in the legend', () => {
+  const data: DataRecord[] = [{ category: '1-3g', A: 32, B: 4, Sort: 2 }];
+  expect(
+    extractDataTotalValues(data, {
+      stack: StackControlsValue.Stack,
+      percentageThreshold: 0,
+      xAxisCol: 'category',
+      legendState: { A: true, B: false },
+      extraMetricLabels: ['Sort'],
+    }).totalStackedValues,
+  ).toEqual([32]);
 });

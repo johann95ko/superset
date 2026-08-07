@@ -16,7 +16,11 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import { QueryFormColumn, QueryFormData } from '@superset-ui/core';
+import {
+  NumberFormats,
+  QueryFormColumn,
+  QueryFormData,
+} from '@superset-ui/core';
 import {
   BaseChartProps,
   BaseTransformedProps,
@@ -46,6 +50,7 @@ export type EchartsPieFormData = QueryFormData &
     outerRadius: number;
     showLabels: boolean;
     numberFormat: string;
+    percentageFormat: string;
     dateFormat: string;
     showLabelsThreshold: number;
     roseType: 'radius' | 'area' | null;
@@ -78,6 +83,7 @@ export const DEFAULT_FORM_DATA: EchartsPieFormData = {
   legendOrientation: LegendOrientation.Top,
   legendType: LegendType.Scroll,
   numberFormat: 'SMART_NUMBER',
+  percentageFormat: NumberFormats.PERCENT_2_POINT,
   outerRadius: 70,
   showLabels: true,
   labelsOutside: true,

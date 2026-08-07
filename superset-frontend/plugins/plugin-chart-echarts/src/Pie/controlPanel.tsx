@@ -41,9 +41,14 @@ const {
   labelLine,
   outerRadius,
   numberFormat,
+  percentageFormat,
   showLabels,
   roseType,
 } = DEFAULT_FORM_DATA;
+
+const PERCENTAGE_FORMAT_OPTIONS = D3_FORMAT_OPTIONS.filter(([format]) =>
+  format.includes('%'),
+);
 
 const config: ControlPanelConfig = {
   controlPanelSections: [
@@ -175,6 +180,23 @@ const config: ControlPanelConfig = {
               default: numberFormat,
               choices: D3_FORMAT_OPTIONS,
               description: `${D3_FORMAT_DOCS} ${D3_NUMBER_FORMAT_DESCRIPTION_VALUES_TEXT}`,
+              tokenSeparators: ['\n', '\t', ';'],
+            },
+          },
+        ],
+        [
+          {
+            name: 'percentage_format',
+            config: {
+              type: 'SelectControl',
+              freeForm: true,
+              label: t('Percentage format'),
+              renderTrigger: true,
+              default: percentageFormat,
+              choices: PERCENTAGE_FORMAT_OPTIONS,
+              description: `${D3_FORMAT_DOCS} ${t(
+                'Only applies when "Label Type" is set to show percentages.',
+              )}`,
               tokenSeparators: ['\n', '\t', ';'],
             },
           },

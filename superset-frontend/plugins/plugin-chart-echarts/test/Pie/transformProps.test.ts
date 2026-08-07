@@ -320,6 +320,29 @@ describe('Pie label string template', () => {
       }),
     ).toEqual('Tablet:123456\n55.5');
   });
+
+  test('should format percentages using the percentage format', () => {
+    expect(
+      format({
+        label_type: 'key_percent',
+        percentage_format: ',.1%',
+      }),
+    ).toEqual('Tablet: 55.5%');
+  });
+
+  test('should format template percentages using the percentage format', () => {
+    expect(
+      format({
+        label_type: 'template',
+        label_template: '{name}:{percent}',
+        percentage_format: '.3%',
+      }),
+    ).toEqual('Tablet:55.500%');
+  });
+
+  test('should fall back to the default percentage format', () => {
+    expect(format({ label_type: 'percent' })).toEqual('55.50%');
+  });
 });
 
 describe('Total value positioning with legends', () => {
